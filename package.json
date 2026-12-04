@@ -1,0 +1,30 @@
+{
+  "name": "zitaku-keibi-launcher",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@iconify-react/at-icons": "gitlab:iconify-icons/react#at-icons",
+    "@iconify-react/fluent": "gitlab:iconify-icons/react#fluent",
+    "@iconify/css-react": "^1.0.4",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-opener": "^2",
+    "framer-motion": "^14.14.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.18.7",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "@vitejs/plugin-react": "^6.0.2",
+    "vite": "^8.0.16"
+  }
+}

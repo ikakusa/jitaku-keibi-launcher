@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tauri + React</title>
+    <script>
+        (() => {
+            const html = document.documentElement;
+            const isDark = localStorage.getItem("theme") === "dark";
+            if (isDark) {
+                html.classList.add("dark");
+                localStorage.setItem("theme", "dark");
+            } else {
+                html.classList.remove("dark");
+                localStorage.setItem("theme", "light");
+            }
+            document.documentElement.classList.add("theme-ready");
+        })();
+    </script>
+</head>
+
+<body>
+    <div id="root" class="text-primary bg-surface size-full">
+        <script type="module" src="/src/main.jsx"></script>
+    </div>
+</body>
+
+</html>
