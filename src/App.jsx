@@ -31,9 +31,57 @@ function IconButton({ Icon, callback }) {
     </button>
 }
 
+function Overlay() {
+    const {
+        needUpdate: {
+            needUpdate,
+            setNeedUpdate
+        },
+        version: {
+            version,
+            setVersion
+        },
+        download: {
+            download,
+            setDownload
+        },
+        downloadSize: {
+            downloadSize,
+            setDownloadSize
+        },
+        downloadState: {
+            downloadState,
+            setDownloadState
+        },
+        dlError: {
+            dlError,
+            setDlError
+        }
+    } = useContext(Globals.PageContext);
+
+    return <div className="flex flex-col justify-center items-center overlay z-99999 w-screen h-screen" onClick={(e) => { e.stopPropagation(); }}>
+        <div className="flex flex-col gap-3 justify-center items-center mb-[10vh]">
+            <h1 className="text-[1.75rem]">新しいランチャーのバージョンが見つかりました</h1>
+            <h1>バージョン: {version}</h1>
+            { dlError && <h1>ダウンロード中にエラーが発生しました 管理者に問い合わせてください</h1>}
+            { !dlError && downloadState === "待機中" && <h1>ダウンロード待機中</h1> }
+            { !dlError && downloadState === "ダウンロード中" && <h1>ダウンロード中 ({download}/{downloadSize})</h1> }
+            { !dlError && downloadState === "ダウンロード終了" && <h1>ダウンロード終了</h1> }
+        </div>
+    </div>
+}
+
 function App() {
     const [appDataPath, setAppDataPath] = useState("");
     const [config, setConfig] = useState({});
+
+    const [dlError, setDlError] = useState(false);
+
+    const [needUpdate, setNeedUpdate] = useState(false);
+    const [version, setVersion] = useState("不明");
+    const [download, setDownload] = useState(0);
+    const [downloadSize, setDownloadSize] = useState(0);
+    const [downloadState, setDownloadState] = useState("待機中");
 
     const [page, setPage] = useState(Globals.PAGES.PLAY);
     const [isDark, setIsDark] = useState(() => {
@@ -44,6 +92,7 @@ function App() {
 
     //ロード時
     useEffect(() => {
+        Globals.runUpdate({ setNeedUpdate, setVersion, setDownload, setDownloadSize, setDownloadState, setDlError });
         async function getAppdata() {
             setAppDataPath(await invoke("get_appdata_path"));
         }
@@ -58,7 +107,13 @@ function App() {
     const contextData = {
         page: { page, setPage },
         appdata: { appDataPath, setAppDataPath },
-        config: { config, setConfig }
+        config: { config, setConfig },
+        needUpdate: { needUpdate, setNeedUpdate },
+        version: { version, setVersion },
+        download: { download, setDownload },
+        downloadState: { downloadState, setDownloadState },
+        downloadSize: { downloadSize, setDownloadSize },
+        dlError: { dlError, setDlError }
     }
 
     useEffect(() => {
@@ -85,27 +140,30 @@ function App() {
     return (
         <Globals.PageContext value={contextData}>
             <main className="container font-sans h-full w-full">
-                <div className="flex flex-col row w-dvw h-full  min-h-0 overflow-y-auto scrollbar-none shrink-0">
-                    {/* ヘッダー部分 */}
-                    <div className="flex items-center justify-between header h-[4.5em] bg-header">
-                        {/*  */}
-                        <div className="flex h-full w-full">
-                            <Header title={"プレイ"} IconComponent={PlayFilled} index={0} />
-                            <Header title={"鯖リスト"} IconComponent={ServerFilled} index={1} />
-                            <Header title={"MOD管理"} IconComponent={ExtensionFilled} index={2} />
+                {needUpdate && <Overlay />}
+                {!needUpdate &&
+                    <div className="flex flex-col row w-dvw h-full  min-h-0 overflow-y-auto scrollbar-none shrink-0">
+                        {/* ヘッダー部分 */}
+                        <div className="flex items-center justify-between header h-[4.5em] bg-header">
+                            {/*  */}
+                            <div className="flex h-full w-full">
+                                <Header title={"プレイ"} IconComponent={PlayFilled} index={0} />
+                                <Header title={"鯖リスト"} IconComponent={ServerFilled} index={1} />
+                                <Header title={"MOD管理"} IconComponent={ExtensionFilled} index={2} />
+                            </div>
+
+                            <div className="flex justify-around mr-5 flex-row gap-[7.5] w-[13.5%]">
+                                <IconButton Icon={isDark ? LightFilled : DarkFilled} callback={toggleTheme} />
+                                <IconButton Icon={SettingFilled} callback={() => { if (page !== 3) contextData.page.setPage(3) }} />
+                            </div>
                         </div>
 
-                        <div className="flex justify-around mr-5 flex-row gap-[7.5] w-[13.5%]">
-                            <IconButton Icon={isDark ? LightFilled : DarkFilled} callback={toggleTheme} />
-                            <IconButton Icon={SettingFilled} callback={() => { if (page !== 3) contextData.page.setPage(3) }} />
+                        {/* 下のその他メニュー */}
+                        <div page={page} className="page-item flex-1 min-h-0 m-[1em]">
+                            <PageView />
                         </div>
                     </div>
-
-                    {/* 下のその他メニュー */}
-                    <div page={page} className="page-item flex-1 min-h-0 m-[1em]">
-                        <PageView />
-                    </div>
-                </div>
+                }
             </main>
         </Globals.PageContext>
     );

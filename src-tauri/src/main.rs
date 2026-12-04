@@ -3,7 +3,6 @@
 
 use std::fs;
 use std::println;
-
 use zitaku_keibi_launcher_lib::app_data::get_appdata;
 
 fn main() {
