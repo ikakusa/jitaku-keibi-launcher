@@ -72,6 +72,12 @@ function App() {
         }
     }, [isDark]);
 
+    useEffect(() => {
+        const items = document.documentElement.querySelectorAll(".header-item");
+        items.forEach((item, i) => { if (page !== i) item.classList.remove("active"); });
+        items[page]?.classList.add("active");
+    }, [page]);
+
     const toggleTheme = () => {
         setIsDark((prev) => !prev);
     };

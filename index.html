@@ -18,6 +18,18 @@
                 localStorage.setItem("theme", "light");
             }
             document.documentElement.classList.add("theme-ready");
+
+            document.addEventListener('contextmenu', (e) => {
+                const target = e.target;
+                const isInput =
+                    target instanceof HTMLInputElement ||
+                    target instanceof HTMLTextAreaElement ||
+                    target?.isContentEditable;
+
+                if (!isInput) {
+                    e.preventDefault();
+                }
+            });
         })();
     </script>
 </head>

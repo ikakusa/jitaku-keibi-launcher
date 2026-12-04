@@ -1,3 +1,4 @@
+@import url('https://googleapis.com');
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -75,13 +76,32 @@
         color: var(--button-active);
     }
 
+    .active {
+        color: var(--button-active);
+    }
+
+    a:hover {
+        color: var(--button-active);
+    }
+
     .page-item * {
         animation: animY 0.3s ease-in-out forwards, fade 0.3s ease-in-out forwards;
+    }
+
+    .copied-text {
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out, display 0.3s allow-discrete;
+    }
+
+    .copied-text.visible {
+        display: block;
+        opacity: 1;
     }
 }
 
 @theme {
-    --font-sans: "Inter", "Noto Sans JP", sans-serif;
+    --font-sans: "Roboto", "Noto Sans JP", sans-serif;
     --color-brand: #3b82f6;
     --color-brand-dark: #1d4ed8;
 
@@ -99,6 +119,16 @@
 
     to {
         opacity: 1;
+    }
+}
+
+@keyframes fadeRemove {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
     }
 }
 
