@@ -1,11 +1,18 @@
 use std::path::PathBuf;
 
-pub static LAUNCHER_VERSION: &str = "1.0.1";
+pub static LAUNCHER_VERSION: &str = "1.0.2";
 
-pub fn get_appdata() -> Option<PathBuf> {
+pub fn get_appdata() -> Result<PathBuf, String> {
     if let Some(mut path) = dirs::data_dir() {
         path.push("com.ikasa.zitaku-keibi-launcher");
-        return Some(path);
+        return Ok(path);
     }
-    None
+    Err("パスが見つかりません".to_string())
+}
+
+pub fn get_instances_path() -> Result<PathBuf, String> {
+    if let Ok(path) = get_appdata() {
+        return Ok(path.join("instances"));
+    }
+    Err("パスが見つかりません".to_string())
 }

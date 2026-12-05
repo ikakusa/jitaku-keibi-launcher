@@ -36,7 +36,7 @@
         margin: 0;
         padding: 0;
 
-        --button-active: #7feca0;
+        --button-active: #13b682;
         --bg-surface: #ebe1e1;
         --bg-header: #d3cfcf;
         --bg-button: #09090b10;
@@ -50,6 +50,7 @@
         --bg-surface: #09090b;
         --bg-header: #121214;
         --bg-button: #c9c9c920;
+        --button-active: #13b682;
         --text-primary: #f4f4f5;
         color-scheme: dark;
     }
@@ -70,18 +71,6 @@
 
     .no-select {
         user-select: none
-    }
-
-    .header-item:hover {
-        color: var(--button-active);
-    }
-
-    .active {
-        color: var(--button-active);
-    }
-
-    a:hover {
-        color: var(--button-active);
     }
 
     .page-item * {

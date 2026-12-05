@@ -12,6 +12,7 @@ export const PAGES = Object.freeze({
 export const DEFAULT_CONTEXT_DATA = {}
 
 export const PageContext = createContext(DEFAULT_CONTEXT_DATA);
+export const ServersContext = createContext({});
 
 /**
  * 

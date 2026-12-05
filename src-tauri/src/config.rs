@@ -5,13 +5,19 @@ use std::path::PathBuf;
 use std::println;
 use std::sync::RwLock;
 
-use crate::app_data::{LAUNCHER_VERSION, get_appdata};
+use crate::app_data::{LAUNCHER_VERSION, get_appdata, get_instances_path};
+
+pub fn default_uuid() -> String {
+    "none".to_string()
+}
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Config {
     pub appdata: PathBuf,
     pub version: String,
+    #[serde(default = "default_uuid")]
+    pub account_uuid: String,
 }
 
 static CONFIG: RwLock<Option<Config>> = RwLock::new(None);
@@ -28,10 +34,17 @@ pub fn write_to_file(config: &Config) -> Result<(), Box<dyn std::error::Error>> 
     Ok(())
 }
 
+pub fn update_account(uuid: String) {
+    let mut data = CONFIG.write().unwrap();
+    data.as_mut().unwrap().account_uuid = uuid;
+    let _ = write_to_file(data.as_ref().unwrap());
+}
+
 pub fn init() -> Result<(), String> {
     let mut cfg = Config {
         appdata: get_appdata().unwrap(),
         version: LAUNCHER_VERSION.to_string(),
+        account_uuid: default_uuid()
     };
 
     //こんふぃぐがない場合
@@ -43,7 +56,11 @@ pub fn init() -> Result<(), String> {
         let path = get_path().unwrap();
         let reader = BufReader::new(File::open(path).unwrap());
         match serde_json::from_reader::<_, Config>(reader) {
-            Ok(json) => {
+            Ok(mut json) => {
+                if json.version != cfg.version {
+                    json.version = cfg.version;
+                    let _ = write_to_file(&json);
+                }
                 cfg = json;
             }
             Err(_) => {
@@ -52,6 +69,10 @@ pub fn init() -> Result<(), String> {
             }
         }
         println!("Loaded config from disk")
+    }
+
+    if !fs::exists(get_instances_path().unwrap()).unwrap_or(false) {
+        let _ = fs::create_dir(get_instances_path().unwrap());
     }
 
     let mut data = CONFIG.write().unwrap();

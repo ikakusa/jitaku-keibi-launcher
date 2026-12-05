@@ -8,9 +8,35 @@ function Divider() {
 
 function SettingItem({ title, children }) {
     return <div className="flex w-full flex-col justify-between gap-1 h-auto">
-        <h1 className="text-[1.25rem]">{title}</h1>
+        <h1 className="text-[1.25rem] pb-1">{title}</h1>
         {children}
     </div>
+}
+
+function CopyText({ title, text }) {
+    const [copied, setCopied] = useState(false);
+
+    const handleCopy = () => {
+        navigator.clipboard.writeText(text);
+        setCopied(true);
+        setTimeout(() => {
+            setCopied(false);
+        }, 1500);
+    };
+
+    return (
+        <div className="flex flex-row justify-between">
+            <div className="flex flex-row items-center gap-5">
+                <h2 className="text-[0.95rem] min-w-[15vw] max-w-[15vw]">{title}</h2>
+                <a onClick={handleCopy} className="ml-2 cursor-pointer">
+                    {text}
+                </a>
+            </div>
+            <a className={`mr-1 text-[0.95rem] copied-text ${copied ? "visible" : ""}`}>
+                Copied
+            </a>
+        </div>
+    );
 }
 
 function SettingMenu() {
@@ -28,11 +54,9 @@ function SettingMenu() {
                 </SettingItem>
 
                 <SettingItem title="保存先">
-                    <div className="save-path-setting flex flex-col gap-4">
-                        <div className="flex flex-row justify-between">
-                            <a onClick={() => { navigator.clipboard.writeText(config.appdata); const text = document.documentElement.querySelector(".save-path-setting .copied-text"); text.classList.add("visible"); setTimeout(() => { text.classList.remove("visible") }, 1500) }} className="ml-2 cursor-pointer hover:">{config.appdata}</a>
-                            <a className="mr-1 text-[0.95rem] copied-text">Copied</a>
-                        </div>
+                    <div className="save-path-setting flex flex-col gap-2">
+                        <CopyText title={"ルート"} text={config.appdata} />
+                        <CopyText title={"インスタンス"} text={config.appdata + "\\instances"} />
                     </div>
                 </SettingItem>
             </div>
