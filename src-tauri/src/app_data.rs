@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-pub static LAUNCHER_VERSION: &str = "1.0.2";
+pub static LAUNCHER_VERSION: &str = "1.0.3";
 
 pub fn get_appdata() -> Result<PathBuf, String> {
     if let Some(mut path) = dirs::data_dir() {

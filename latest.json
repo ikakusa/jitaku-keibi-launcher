@@ -1,10 +1,10 @@
 {
-    "version": "1.0.2",
-    "notes": "version 1.0.2",
+    "version": "1.0.3",
+    "notes": "version 1.0.3",
     "platforms": {
         "windows-x86_64": {
-            "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTb24va1ZyK3lpeFZJK1Ntc1BJaFNGU3UrdG5NMHVmNW82TjFUSTl0cDA2cmRTeW5ZR0FkYXBKN3owSWx3N05VZjcxSU83dXRmYWV3Q1JvcGxwUklmeFhLOGFqbEM5TXc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NTA5NDAzCWZpbGU6eml0YWt1LWtlaWJpLWxhdW5jaGVyXzEuMC4yX3g2NF9lbi1VUy5tc2kJdmVyc2lvbjoxLjAuMgpmVnhlNWFLRnhwSy9KUlJmYTJyNkxrNXpDNzkvMUZaVmRFc1MyTzBTODVkYVpCbXBXNVYyWjJ0QzlKemlJSDhveE11RTI0Rk9LMFlNbVhlZUJ6ME1Bdz09Cg==",
-            "url": "https://github.com/ikakusa/jitaku-keibi-launcher/releases/download/1.0.2/zitaku-keibi-launcher_1.0.2_x64_en-US.msi"
+            "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTb24va1ZyK3lpeFFUd205alZWOEhFbUZQam1BUnZZVVRucU9RUlA5d1JZK0grSHBJcHhWVGEwNGFmUU1VTkhsc0d1NmNnVWFtRVZjMlhpUGE2S1FnY3NRY2FjbU9QeEE4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NTY2NTUwCWZpbGU6eml0YWt1LWtlaWJpLWxhdW5jaGVyXzEuMC4zX3g2NF9lbi1VUy5tc2kJdmVyc2lvbjoxLjAuMwpkY0paKy8rQmwyK284NHpzYnJnUVYyQWpJUFRObzlmaGUvZFBmbjYrYWtTVzN4ZXRjZDNTNks1RFozcFE5MGY1VTR2aE9wbnFXcy9QNEtpK2JSL0dDdz09Cg==",
+            "url": "https://github.com/ikakusa/jitaku-keibi-launcher/releases/download/1.0.3/zitaku-keibi-launcher_1.0.3_x64_en-US.msi"
         }
     }
 }
