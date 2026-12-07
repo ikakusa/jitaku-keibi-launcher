@@ -11,6 +11,12 @@ pub fn default_uuid() -> String {
     "none".to_string()
 }
 
+pub fn default_instances_path() -> PathBuf {
+    get_appdata()
+        .map(|p| p.join("instances"))
+        .unwrap_or_else(|_| PathBuf::from("instances"))
+}
+
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Config {
@@ -18,6 +24,8 @@ pub struct Config {
     pub version: String,
     #[serde(default = "default_uuid")]
     pub account_uuid: String,
+    #[serde(default = "default_instances_path")]
+    pub instances_path: PathBuf,
 }
 
 static CONFIG: RwLock<Option<Config>> = RwLock::new(None);
@@ -44,7 +52,8 @@ pub fn init() -> Result<(), String> {
     let mut cfg = Config {
         appdata: get_appdata().unwrap(),
         version: LAUNCHER_VERSION.to_string(),
-        account_uuid: default_uuid()
+        account_uuid: default_uuid(),
+        instances_path: default_instances_path(),
     };
 
     //こんふぃぐがない場合
@@ -61,6 +70,16 @@ pub fn init() -> Result<(), String> {
                     json.version = cfg.version;
                     let _ = write_to_file(&json);
                 }
+
+                if !fs::exists(&json.instances_path).unwrap_or(false) {
+                    match fs::create_dir(&json.instances_path) {
+                        Ok(_) => {}
+                        Err(_) => {
+                            json.instances_path = default_instances_path();
+                            let _ = write_to_file(&json);
+                        }
+                    }
+                }
                 cfg = json;
             }
             Err(_) => {
@@ -71,12 +90,10 @@ pub fn init() -> Result<(), String> {
         println!("Loaded config from disk")
     }
 
-    if !fs::exists(get_instances_path().unwrap()).unwrap_or(false) {
-        let _ = fs::create_dir(get_instances_path().unwrap());
+    {
+        let mut data = CONFIG.write().unwrap();
+        *data = Some(cfg);
     }
-
-    let mut data = CONFIG.write().unwrap();
-    *data = Some(cfg);
 
     Ok(())
 }

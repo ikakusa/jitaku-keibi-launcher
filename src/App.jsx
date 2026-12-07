@@ -532,7 +532,7 @@ function App() {
                                 {/* メニュー */}
                                 <div className="flex h-full w-full">
                                     <Header
-                                        title="プレイ"
+                                        title="ホーム"
                                         IconComponent={PlayFilled}
                                         index={0}
                                     />

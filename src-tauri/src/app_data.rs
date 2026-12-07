@@ -1,4 +1,6 @@
-use std::path::PathBuf;
+use std::{fs, path::PathBuf};
+
+use crate::config;
 
 pub static LAUNCHER_VERSION: &str = "1.0.3";
 
@@ -11,8 +13,8 @@ pub fn get_appdata() -> Result<PathBuf, String> {
 }
 
 pub fn get_instances_path() -> Result<PathBuf, String> {
-    if let Ok(path) = get_appdata() {
-        return Ok(path.join("instances"));
+    if !fs::exists(config::get().instances_path).unwrap_or(false) {
+        config::init()?;
     }
-    Err("パスが見つかりません".to_string())
+    return Ok(config::get().instances_path);
 }

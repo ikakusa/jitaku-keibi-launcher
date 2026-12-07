@@ -56,7 +56,7 @@ function SettingMenu() {
                 <SettingItem title="保存先">
                     <div className="save-path-setting flex flex-col gap-2">
                         <CopyText title={"ルート"} text={config.appdata} />
-                        <CopyText title={"インスタンス"} text={config.appdata + "\\instances"} />
+                        <CopyText title={"インスタンス"} text={config.instancesPath} />
                     </div>
                 </SettingItem>
             </div>
