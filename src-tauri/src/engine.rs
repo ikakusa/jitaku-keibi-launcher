@@ -1,4 +1,4 @@
-use crate::app_client::AppClient;
+use crate::app_client::{AppClient, DEFAULT_JVM};
 use crate::types::{manifest, server};
 use crate::utils::engine_util::{
     build_common_args, create_pmc_command, ensure_portablemc_exe, get_pmc_base_dir,
@@ -9,6 +9,7 @@ use std::io::{Write};
 use tauri::{AppHandle, Emitter};
 use tokio::fs;
 use tokio::io::{AsyncBufReadExt, BufReader};
+use crate::instances;
 
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -51,6 +52,9 @@ pub async fn run_portablemc_start(
         args.push(uuid);
     }
 
+    let jvm_arg = instances::get_jvm(instance_id.clone()).unwrap().split(" ").map(String::from).collect::<Vec<String>>().join(",");
+    args.push(format!("--jvm-arg={}", jvm_arg));
+
     args.push(version.clone());
 
     if dry_run {
@@ -90,6 +94,10 @@ pub async fn run_portablemc_start(
             .map_err(|e| anyhow!(e))?;
     }
     fs::write(mc_dir.join("version.txt"), version)
+        .await
+        .map_err(|e| anyhow!(e))?;
+
+    fs::write(mc_dir.join("jvm_args.txt"), DEFAULT_JVM.to_string())
         .await
         .map_err(|e| anyhow!(e))?;
 

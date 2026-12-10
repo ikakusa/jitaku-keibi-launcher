@@ -1,9 +1,9 @@
 pub mod account;
 pub mod app_client;
 pub mod config;
-pub mod server;
 pub mod engine;
 pub mod instances;
+pub mod server;
 
 #[path = "./commands/commands.rs"]
 pub mod commands;
@@ -14,13 +14,16 @@ pub mod types;
 #[path = "./utils/utils.rs"]
 pub mod utils;
 
-use crate::{
-    app_client::AppClient
-};
+use crate::app_client::AppClient;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .setup(|_| {
+            //インストール済みインスタンスの更新
+            tauri::async_runtime::spawn(AppClient::monitor_instance_loop());
+            Ok(())
+        })
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_opener::init())

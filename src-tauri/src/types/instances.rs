@@ -1,3 +1,4 @@
+use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
@@ -38,4 +39,18 @@ pub struct Servers {
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct ServersResponse {
     pub server: Option<Servers>
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+pub struct InstalledMod {
+    pub path: PathBuf,
+    pub name: String,
+}
+
+pub struct Instance {
+    pub server_id: String,
+    pub version: String,
+    pub path: PathBuf,
+    pub jvm_args: String,
+    pub mods: Vec<InstalledMod>
 }

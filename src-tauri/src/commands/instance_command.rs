@@ -1,13 +1,12 @@
-use crate::{AppClient, instances};
 use crate::server::{self};
 use crate::types::instances::{Server, ServersResponse};
+use crate::types::{self, manifest};
+use crate::{AppClient, instances};
 use anyhow::anyhow;
 use anyhow_tauri::TAResult;
-use tauri::AppHandle;
 use std::fs;
 use std::path::PathBuf;
-use crate::types::manifest;
-use serde::{Deserialize, Serialize};
+use tauri::AppHandle;
 
 #[tauri::command]
 pub async fn get_active_servers() -> TAResult<ServersResponse> {
@@ -20,7 +19,8 @@ pub fn get_pack_date(server: Server) -> TAResult<String> {
     let server_id = server
         .id
         .ok_or_else(|| anyhow!("サーバーidが指定されていません"))?;
-    let base_dir = AppClient::get().get_instances_path()
+    let base_dir = AppClient::get()
+        .get_instances_path()
         .map_err(|_| anyhow!("ベースディレクトリの取得に失敗しました"))?
         .join(server_id);
     let base_exist =
@@ -39,7 +39,9 @@ pub async fn get_total_mods(server: Server) -> TAResult<i32> {
     let server_id = server
         .id
         .ok_or_else(|| anyhow!("サーバーidが指定されていません"))?;
-    if let Ok(json) = AppClient::get().http.get("https://zitaku-keibi.com/api/manifest")
+    if let Ok(json) = AppClient::get()
+        .http
+        .get("https://zitaku-keibi.com/api/manifest")
         .send()
         .await
         .map_err(|e| anyhow!("リクエストエラー: {}", e.to_string()))?
@@ -59,7 +61,8 @@ pub fn is_instance_installed(server: Server) -> TAResult<bool> {
     let server_id = server
         .id
         .ok_or_else(|| anyhow!("サーバーidが指定されていません"))?;
-    let base_dir = AppClient::get().get_instances_path()
+    let base_dir = AppClient::get()
+        .get_instances_path()
         .map_err(|_| anyhow!("インスタンスのディレクトリ取得に失敗しました"))?
         .join(server_id);
 
@@ -69,15 +72,10 @@ pub fn is_instance_installed(server: Server) -> TAResult<bool> {
     Ok(installed)
 }
 
-#[derive(Clone, Serialize, Deserialize)]
-pub struct InstalledMod {
-    pub path: PathBuf,
-    pub name: String,
-}
-
 #[tauri::command]
 pub fn get_instance_path(server: Server) -> TAResult<PathBuf> {
-    let server_id = server.clone()
+    let server_id = server
+        .clone()
         .id
         .ok_or_else(|| anyhow!("サーバーidが指定されていません"))?;
 
@@ -85,54 +83,46 @@ pub fn get_instance_path(server: Server) -> TAResult<PathBuf> {
         return Err(anyhow!("インスタンスがインストールされていません").into());
     }
 
-    let base_dir = AppClient::get().get_instances_path()
-        .map_err(|_| anyhow!("インスタンスのディレクトリ取得に失敗しました"))?
-        .join(server_id);
-
+    let base_dir = instances::get_instance_path(server_id)?;
     Ok(base_dir)
 }
 
 #[tauri::command]
-pub fn get_installed_mods(server: Server) -> TAResult<Vec<InstalledMod>> {
+pub async fn get_installed_mods(server: Server) -> TAResult<Vec<types::instances::InstalledMod>> {
+    let server_id = server
+        .clone()
+        .id
+        .ok_or_else(|| anyhow!("サーバーidが指定されていません"))?;
+
     if !is_instance_installed(server.clone())? {
         return Ok(Vec::new());
     }
 
-    let mods_dir = get_instance_path(server.clone())?.join("mods");
-    if !mods_dir.exists() {
-        return Ok(Vec::new());
-    }
+    let mods = {
+        let instances = AppClient::get().local_instances.lock().unwrap();
 
-    let names = fs::read_dir(mods_dir)
-        .map_err(|e| anyhow!(e))?
-        .filter_map(Result::ok)
-        .filter(|entry| {
-            entry.file_type().map(|ft| ft.is_file()).unwrap_or(false)
-                && entry
-                    .path()
-                    .extension()
-                    .is_some_and(|ext| ext.eq_ignore_ascii_case("jar"))
-        })
-        .map(|entry| {
-            let path = entry.path();
-            let name = entry.file_name().to_string_lossy().into_owned();
-            InstalledMod { path, name }
-        })
-        .collect();
+        instances
+            .get(&server_id)
+            .ok_or_else(|| anyhow!("インスタンスの取得に失敗"))?
+            .mods
+            .clone()
+    };
 
-    Ok(names)
+    Ok(mods)
 }
 
 #[tauri::command]
 pub fn need_update(server: Server, version: String) -> TAResult<bool> {
-    let server_id = server.clone()
+    let server_id = server
+        .clone()
         .id
         .ok_or_else(|| anyhow!("サーバーidが指定されていません"))?;
 
     if !is_instance_installed(server.clone())? {
         return Ok(true);
     }
-    let base_dir = AppClient::get().get_instances_path()
+    let base_dir = AppClient::get()
+        .get_instances_path()
         .map_err(|_| anyhow!("インスタンスのディレクトリ取得に失敗しました"))?
         .join(server_id);
 
@@ -144,8 +134,9 @@ pub fn need_update(server: Server, version: String) -> TAResult<bool> {
         .is_ok_and(|data| data.trim() == server.pack.unwrap());
     let is_same_version =
         fs::read_to_string(base_dir.join("version.txt")).is_ok_and(|data| data.trim() == version);
+    let is_jvm_exists = fs::read_to_string(base_dir.join("jvm_args.txt")).is_ok();
 
-    Ok(!is_same_version || !is_same_pack)
+    Ok(!is_same_version || !is_same_pack || !is_jvm_exists)
 }
 
 #[tauri::command]

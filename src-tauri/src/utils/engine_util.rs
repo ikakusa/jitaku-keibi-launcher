@@ -1,5 +1,5 @@
 use anyhow::{anyhow, Result};
-use std::io::{Cursor, Read};
+use std::{io::{Cursor, Read}};
 use crate::app_client::{self, AppClient};
 use std::sync::{OnceLock};
 use tokio::{
@@ -115,7 +115,7 @@ pub fn build_common_args(base_dir: &Path, instance_dir: &Path) -> Vec<String> {
         "--main-dir".to_string(),
         instance_dir.to_string_lossy().to_string(),
         "--msa-db-file".to_string(),
-        db_file.to_string_lossy().to_string(),
+        db_file.to_string_lossy().to_string()
     ];
 }
 

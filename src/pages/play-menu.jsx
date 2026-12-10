@@ -120,6 +120,7 @@ function ServerItem({ server, game, overlay, user_overlay, progressState }) {
         let isMounted = true;
         async function getInstanceInstalled() {
             const loader = game.loader.split(" ");
+            setInstalledMod(await invoke("get_installed_mods", { server: game }));
             const res = await invoke("is_instance_installed", { server: game });
             const res2 = await invoke("need_update", { server: game, version: `${loader[0].toLowerCase()}::${game.version}-${loader[1]}` });
             if (isMounted) {
