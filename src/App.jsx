@@ -379,7 +379,6 @@ function App() {
         // アプリデータ保存先
         async function fetchAppDataPath() {
             const result = await invoke("get_appdata_path");
-
             if (mounted) {
                 setAppDataPath(result);
             }
@@ -388,7 +387,6 @@ function App() {
         // 設定情報
         async function fetchConfig() {
             const result = await invoke("get_config");
-
             if (mounted) {
                 setConfig(result);
             }
@@ -397,7 +395,6 @@ function App() {
         // サーバー一覧
         async function fetchServers() {
             const result = await invoke("get_active_servers");
-
             if (mounted) {
                 setServers(result);
             }

@@ -30,6 +30,9 @@ pollster = "1.0.3"
 tokio = { version = "1.54.1", features = ["process"] }
 zip = "9.9.0"
 fastnbt = "2.6.3"
+tempfile = "3.27.0"
+anyhow = "1.0.105"
+anyhow-tauri = "1.0.1"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

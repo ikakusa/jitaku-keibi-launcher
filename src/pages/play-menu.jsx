@@ -10,12 +10,6 @@ import { listen } from "@tauri-apps/api/event";
 import { progress } from "framer-motion";
 
 function ModItem({ mod, index, total, mod_installed }) {
-    const [installed, setInstalled] = useState(false);
-
-    useEffect(() => {
-
-    }, []);
-
     return <div className="flex flex-col gap-1">
         <div className="flex items-center flex-row gap-2">
             <h1 className="text-[1.35rem] text-button-active hover:text-[#29ce9a] cursor-pointer" onClick={async () => { await openUrl(mod.link); }}>{mod.name}</h1>

@@ -1,18 +1,18 @@
+use crate::app_client::{self, LAUNCHER_VERSION};
+use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
-use std::fs::{self, File};
-use std::io::{BufReader, BufWriter};
+use std::fs::{File};
+use std::io::{BufReader, Write};
 use std::path::PathBuf;
 use std::println;
-use std::sync::RwLock;
-
-use crate::app_data::{LAUNCHER_VERSION, get_appdata, get_instances_path};
+use tempfile::NamedTempFile;
 
 pub fn default_uuid() -> String {
     "none".to_string()
 }
 
 pub fn default_instances_path() -> PathBuf {
-    get_appdata()
+    app_client::get_appdata()
         .map(|p| p.join("instances"))
         .unwrap_or_else(|_| PathBuf::from("instances"))
 }
@@ -28,76 +28,66 @@ pub struct Config {
     pub instances_path: PathBuf,
 }
 
-static CONFIG: RwLock<Option<Config>> = RwLock::new(None);
+impl Config {
+    pub fn get_path() -> Result<PathBuf> {
+        let appdata = app_client::get_appdata().unwrap();
+        Ok(appdata.join("launcher_config.json"))
+    }
 
-pub fn get_path() -> Result<PathBuf, ()> {
-    let appdata = get_appdata().unwrap();
-    Ok(appdata.join("launcher_config.json"))
-}
+    pub fn write_to_file(&self) -> Result<()> {
+        let file = Self::get_path().unwrap();
+        let parent = file
+            .parent()
+            .context("なぜかconfigの親フォルダの取得に失敗")?;
+        let mut tmp = NamedTempFile::new_in(parent)?;
+        let json = serde_json::to_string_pretty(self)?;
+        tmp.write_all(json.as_bytes())?;
+        tmp.as_file().sync_all()?;
+        tmp.persist(file)?;
+        Ok(())
+    }
 
-pub fn write_to_file(config: &Config) -> Result<(), Box<dyn std::error::Error>> {
-    let file = File::create(get_path().unwrap())?;
-    let writer = BufWriter::new(file);
-    serde_json::to_writer_pretty(writer, config)?;
-    Ok(())
-}
+    pub fn update_account(&mut self, uuid: String) {
+        self.account_uuid = uuid;
+        let _ = self.write_to_file();
+    }
 
-pub fn update_account(uuid: String) {
-    let mut data = CONFIG.write().unwrap();
-    data.as_mut().unwrap().account_uuid = uuid;
-    let _ = write_to_file(data.as_ref().unwrap());
-}
+    pub fn init() -> Self {
+        let default_config = Config {
+            appdata: app_client::get_appdata().unwrap(),
+            version: LAUNCHER_VERSION.to_string(),
+            account_uuid: default_uuid(),
+            instances_path: default_instances_path(),
+        };
 
-pub fn init() -> Result<(), String> {
-    let mut cfg = Config {
-        appdata: get_appdata().unwrap(),
-        version: LAUNCHER_VERSION.to_string(),
-        account_uuid: default_uuid(),
-        instances_path: default_instances_path(),
-    };
+        let loaded_cfg = Self::get_path()
+            .ok()
+            .and_then(|path| File::open(path).ok())
+            .and_then(|file| serde_json::from_reader::<_, Config>(BufReader::new(file)).ok());
 
-    //こんふぃぐがない場合
-    if !fs::exists(get_path().unwrap()).unwrap_or(false) {
-        let _ = write_to_file(&cfg);
-        println!("Config not found creating new")
-    } else {
-        //ある場合
-        let path = get_path().unwrap();
-        let reader = BufReader::new(File::open(path).unwrap());
-        match serde_json::from_reader::<_, Config>(reader) {
-            Ok(mut json) => {
-                if json.version != cfg.version {
-                    json.version = cfg.version;
-                    let _ = write_to_file(&json);
-                }
+        let Some(mut cfg) = loaded_cfg else {
+            println!("Config not found or invalid, creating new");
+            let _ = default_config.write_to_file();
+            return default_config;
+        };
 
-                if !fs::exists(&json.instances_path).unwrap_or(false) {
-                    match fs::create_dir(&json.instances_path) {
-                        Ok(_) => {}
-                        Err(_) => {
-                            json.instances_path = default_instances_path();
-                            let _ = write_to_file(&json);
-                        }
-                    }
-                }
-                cfg = json;
-            }
-            Err(_) => {
-                let _ = write_to_file(&cfg);
-                println!("Config invalid creating new")
-            }
+        let mut need_save = false;
+        println!("Loaded config from disk");
+
+        if cfg.version != LAUNCHER_VERSION {
+            cfg.version = LAUNCHER_VERSION.to_string();
+            need_save = true;
         }
-        println!("Loaded config from disk")
+
+        if !cfg.instances_path.exists() {
+            cfg.instances_path = default_config.instances_path;
+            need_save = true;
+        }
+
+        if need_save {
+            let _ = cfg.write_to_file();
+        }
+
+        cfg
     }
-
-    {
-        let mut data = CONFIG.write().unwrap();
-        *data = Some(cfg);
-    }
-
-    Ok(())
-}
-
-pub fn get() -> Config {
-    CONFIG.read().unwrap().as_ref().unwrap().clone()
 }
