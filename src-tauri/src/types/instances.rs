@@ -1,5 +1,5 @@
-use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Mod {
@@ -10,7 +10,7 @@ pub struct Mod {
     pub required: bool,
     pub link: String,
     pub url: String,
-    pub game: String
+    pub game: String,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
@@ -26,19 +26,19 @@ pub struct Server {
     pub pack: Option<String>,
     pub players: Option<i32>,
     pub status: Option<String>,
-    pub version: Option<String>
+    pub version: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Servers {
     pub name: Option<String>,
     pub games: Option<Vec<Server>>,
-    pub status: Option<String>
+    pub status: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct ServersResponse {
-    pub server: Option<Servers>
+    pub server: Option<Servers>,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -52,5 +52,5 @@ pub struct Instance {
     pub version: String,
     pub path: PathBuf,
     pub jvm_args: String,
-    pub mods: Vec<InstalledMod>
+    pub mods: Vec<InstalledMod>,
 }

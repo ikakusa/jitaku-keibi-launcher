@@ -7,14 +7,14 @@ use crate::config::{self, Config};
 use crate::instances;
 use crate::types::{self};
 
-pub static LAUNCHER_VERSION: &str = "1.0.5";
+pub static LAUNCHER_VERSION: &str = "1.0.6";
 pub static APP_NAME: &str = "com.ikasa.zitaku-keibi-launcher";
 pub static DEFAULT_JVM: &str = "-Xmx8G -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M";
 
 pub struct AppClient {
     pub config: Mutex<config::Config>,
     pub http: reqwest::Client,
-    pub local_instances: Mutex<HashMap<String, types::instances::Instance>>
+    pub local_instances: Mutex<HashMap<String, types::instances::Instance>>,
 }
 
 pub fn get_appdata() -> Result<PathBuf> {
@@ -33,7 +33,7 @@ impl AppClient {
                 .user_agent("tauri-mc-launcher")
                 .build()
                 .unwrap(),
-            local_instances: Mutex::new(HashMap::new())
+            local_instances: Mutex::new(HashMap::new()),
         })
     }
 
@@ -61,13 +61,17 @@ impl AppClient {
                         continue;
                     }
 
-                    client.local_instances.lock().unwrap().insert(dir_name.clone(),  types::instances::Instance {
-                        server_id: dir_name.clone(),
-                        version: instances::get_version(dir_name.clone()).unwrap(),
-                        path: dir.path(),
-                        jvm_args: instances::get_jvm(dir_name.clone()).unwrap_or(DEFAULT_JVM.to_string()),
-                        mods: instances::get_installed_mods(dir_name).unwrap()
-                    });
+                    client.local_instances.lock().unwrap().insert(
+                        dir_name.clone(),
+                        types::instances::Instance {
+                            server_id: dir_name.clone(),
+                            version: instances::get_version(dir_name.clone()).unwrap(),
+                            path: dir.path(),
+                            jvm_args: instances::get_jvm(dir_name.clone())
+                                .unwrap_or(DEFAULT_JVM.to_string()),
+                            mods: instances::get_installed_mods(dir_name).unwrap(),
+                        },
+                    );
                 }
             }
             tokio::time::sleep(tokio::time::Duration::from_secs(1)).await;

@@ -1,10 +1,10 @@
-use crate::app_client::{AppClient};
+use crate::app_client::AppClient;
 use crate::engine;
 use crate::types::{self};
 use anyhow::{Result, anyhow};
+use std::fs;
 use std::path::PathBuf;
 use tauri::AppHandle;
-use std::fs;
 
 pub async fn download_instance(
     app: AppHandle,
@@ -52,12 +52,10 @@ pub async fn launch_instance(
 
 pub fn is_instance(path: PathBuf) -> Result<bool> {
     let pack_exist = path.join("pack.txt").is_file()
-        && fs::read_to_string(path.join("pack.txt"))
-            .is_ok_and(|txt| !txt.is_empty());
+        && fs::read_to_string(path.join("pack.txt")).is_ok_and(|txt| !txt.is_empty());
 
     let version_exist = path.join("version.txt").is_file()
-        && fs::read_to_string(path.join("version.txt"))
-            .is_ok_and(|txt| !txt.is_empty());
+        && fs::read_to_string(path.join("version.txt")).is_ok_and(|txt| !txt.is_empty());
 
     let mod_exist = path.join("mods").is_dir();
     Ok(pack_exist && version_exist && mod_exist)

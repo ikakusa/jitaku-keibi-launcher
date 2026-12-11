@@ -1,6 +1,8 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext, useRef } from "react";
 import { Root, Child } from "./page-components";
 import * as Globals from "../globals";
+import { open } from "@tauri-apps/plugin-dialog";
+import { invoke } from "@tauri-apps/api/core";
 
 function Divider() {
     return <hr className="mx-0.5"></hr>
@@ -13,8 +15,9 @@ function SettingItem({ title, children }) {
     </div>
 }
 
-function CopyText({ title, text }) {
+function CopyText({ title, text, editable = false }) {
     const [copied, setCopied] = useState(false);
+    const context = useContext(Globals.PageContext);
 
     const handleCopy = () => {
         navigator.clipboard.writeText(text);
@@ -24,17 +27,45 @@ function CopyText({ title, text }) {
         }, 1500);
     };
 
+    const handlePickFolder = async () => {
+        try {
+            const dir = await open({
+                directory: true,
+                multiple: false,
+                title: "ディレクトリを選択"
+            });
+
+            if (typeof dir !== "string") return;
+            let result = await invoke("get_config");
+            result.instancesPath = dir;
+            context.config.setConfig(result);
+            await invoke("set_instance_path", { data: dir });
+        } catch (e) {
+            console.log(e)
+        }
+    };
+
     return (
         <div className="flex flex-row justify-between">
-            <div className="flex flex-row items-center gap-5">
-                <h2 className="text-[0.95rem] min-w-[15vw] max-w-[15vw]">{title}</h2>
-                <a onClick={handleCopy} className="ml-2 cursor-pointer">
-                    {text}
+            <div className="flex flex-row justify-between w-full">
+                <div className="flex flex-row items-center gap-5">
+                    <h2 className="text-[0.95rem] min-w-[15vw] max-w-[15vw]">{title}</h2>
+                    <a onClick={handleCopy} className="ml-2 cursor-pointer">
+                        {text}
+                    </a>
+                </div>
+                <a className={`mr-1 text-[0.95rem] copied-text ${copied ? "visible" : ""}`}>
+                    Copied
                 </a>
             </div>
-            <a className={`mr-1 text-[0.95rem] copied-text ${copied ? "visible" : ""}`}>
-                Copied
-            </a>
+            {
+                editable &&
+                <div onClick={handlePickFolder} className="flex cursor-pointer rounded-[0.3rem] w-[4.5vw] justify-center bg-button-active">
+                    <button className="text-[0.85rem] cursor-pointer ">
+                        参照
+                    </button>
+                </div>
+            }
         </div>
     );
 }
@@ -56,7 +87,7 @@ function SettingMenu() {
                 <SettingItem title="保存先">
                     <div className="save-path-setting flex flex-col gap-2">
                         <CopyText title={"ルート"} text={config.appdata} />
-                        <CopyText title={"インスタンス"} text={config.instancesPath} />
+                        <CopyText title={"インスタンス"} text={config.instancesPath} editable={true} />
                     </div>
                 </SettingItem>
             </div>

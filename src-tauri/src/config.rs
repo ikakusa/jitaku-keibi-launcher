@@ -1,7 +1,7 @@
 use crate::app_client::{self, LAUNCHER_VERSION};
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
-use std::fs::{File};
+use std::fs::File;
 use std::io::{BufReader, Write};
 use std::path::PathBuf;
 use std::println;

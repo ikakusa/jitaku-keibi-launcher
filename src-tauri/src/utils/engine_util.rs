@@ -1,14 +1,12 @@
-use anyhow::{anyhow, Result};
-use std::{io::{Cursor, Read}};
 use crate::app_client::{self, AppClient};
-use std::sync::{OnceLock};
-use tokio::{
-    sync::Mutex
-};
+use anyhow::{Result, anyhow};
+use std::io::{Cursor, Read};
 use std::path::{Path, PathBuf};
-use zip::ZipArchive;
 use std::process::Stdio;
+use std::sync::OnceLock;
 use tokio::process::Command;
+use tokio::sync::Mutex;
+use zip::ZipArchive;
 
 pub fn get_pmc_base_dir() -> Result<PathBuf> {
     Ok(app_client::get_appdata()
@@ -115,7 +113,7 @@ pub fn build_common_args(base_dir: &Path, instance_dir: &Path) -> Vec<String> {
         "--main-dir".to_string(),
         instance_dir.to_string_lossy().to_string(),
         "--msa-db-file".to_string(),
-        db_file.to_string_lossy().to_string()
+        db_file.to_string_lossy().to_string(),
     ];
 }
 

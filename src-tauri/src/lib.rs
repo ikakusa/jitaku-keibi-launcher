@@ -19,6 +19,7 @@ use crate::app_client::AppClient;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .setup(|_| {
             //インストール済みインスタンスの更新
             tauri::async_runtime::spawn(AppClient::monitor_instance_loop());
@@ -30,6 +31,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::config_command::get_appdata_path,
             commands::config_command::get_config,
+            commands::config_command::set_config,
+            commands::config_command::set_instance_path,
             commands::instance_command::get_active_servers,
             commands::instance_command::is_instance_installed,
             commands::account_command::add_microsoft_account,
