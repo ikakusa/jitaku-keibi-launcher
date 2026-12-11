@@ -7,7 +7,7 @@ use crate::config::{self, Config};
 use crate::instances;
 use crate::types::{self};
 
-pub static LAUNCHER_VERSION: &str = "1.0.6";
+pub static LAUNCHER_VERSION: &str = "1.0.7";
 pub static APP_NAME: &str = "com.ikasa.zitaku-keibi-launcher";
 pub static DEFAULT_JVM: &str = "-Xmx8G -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M";
 

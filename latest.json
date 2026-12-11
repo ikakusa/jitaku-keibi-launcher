@@ -1,10 +1,10 @@
 {
-    "version": "1.0.6",
-    "notes": "version 1.0.6",
+    "version": "1.0.7",
+    "notes": "version 1.0.7",
     "platforms": {
         "windows-x86_64": {
             "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTb24va1ZyK3lpeFc5MGlwdlRTdDQ1cFJ2MnNicmwrcWYvaEpJMWp4Y0RFc3Zpc3cxMW8yeUNnWStnSk5TU2RrNnVaQ2YyTjh0eisrVC9oWDFXV3V3d3c4ZEpkZDBRY1FrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTUzMjYwCWZpbGU6eml0YWt1LWtlaWJpLWxhdW5jaGVyXzEuMC42X3g2NF9lbi1VUy5tc2kJdmVyc2lvbjoxLjAuNgpONWkrYTMzWlp4MndkbWpUWmNDV240WEhXWTA0OXlRcHd3MjBNelR4VG1WRXUwalpMNUZCcTVQekkwM016UlAxMVB3NWJkajl0WGFvRm9XQm8xa2xEZz09Cg==",
-            "url": "https://github.com/ikakusa/jitaku-keibi-launcher/releases/download/1.0.6/zitaku-keibi-launcher_1.0.6_x64_en-US.msi"
+            "url": "https://github.com/ikakusa/jitaku-keibi-launcher/releases/download/1.0.7/zitaku-keibi-launcher_1.0.7_x64_en-US.msi"
         }
     }
 }

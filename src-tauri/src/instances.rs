@@ -1,4 +1,4 @@
-use crate::app_client::AppClient;
+use crate::app_client::{AppClient, DEFAULT_JVM};
 use crate::engine;
 use crate::types::{self};
 use anyhow::{Result, anyhow};
@@ -120,6 +120,6 @@ pub fn get_jvm(id: String) -> Result<String> {
         return Err(anyhow!("インスタンスではありません"));
     }
 
-    let data = fs::read_to_string(path.join("jvm_args.txt"))?;
+    let data = fs::read_to_string(path.join("jvm_args.txt")).unwrap_or(DEFAULT_JVM.to_string());
     Ok(data)
 }
